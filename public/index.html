@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Warm Ping</title>
+    <style>
+      :root {
+        --bg: #f3efe7;
+        --card: #ffffff;
+        --ink: #1e1b16;
+        --muted: #6e6255;
+        --accent: #c0572a;
+        --accent-dark: #8b3c1d;
+        --border: #e1d6c7;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Georgia", "Times New Roman", serif;
+        color: var(--ink);
+        background: radial-gradient(circle at top, #fff7e6, var(--bg));
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 48px auto;
+        padding: 0 20px 60px;
+      }
+      header {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 28px;
+      }
+      h1 {
+        font-size: 38px;
+        margin: 0;
+        letter-spacing: -0.5px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 10px 30px rgba(30, 27, 22, 0.08);
+        margin-bottom: 18px;
+      }
+      label {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      input, select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 16px;
+        margin-top: 6px;
+        background: white;
+      }
+      .row {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .btn {
+        border: none;
+        background: var(--accent);
+        color: white;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: transform 0.08s ease, background 0.2s ease;
+      }
+      .btn:hover { background: var(--accent-dark); }
+      .btn:active { transform: translateY(1px); }
+      .btn.ghost {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--ink);
+      }
+      .btn.small { padding: 6px 10px; font-size: 13px; }
+      .site {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px dashed var(--border);
+      }
+      .site:last-child { border-bottom: none; }
+      .meta {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      .status {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: #efe7db;
+        color: var(--ink);
+        margin-right: 6px;
+      }
+      .status.up { background: #dfeee2; color: #1f5a2b; }
+      .status.down { background: #f6d8d3; color: #8b2a1c; }
+      .actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      @media (max-width: 720px) {
+        .row { grid-template-columns: 1fr; }
+        .site { grid-template-columns: 1fr; }
+        .actions { justify-content: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Warm Ping</h1>
+        <div class="sub">Add up to five websites. We ping them on a schedule so they stay warm.</div>
+      </header>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <label for="url">Website URL</label>
+            <input id="url" placeholder="https://example.com" />
+          </div>
+          <div>
+            <label for="label">Label (optional)</label>
+            <input id="label" placeholder="My portfolio" />
+          </div>
+        </div>
+        <div style="margin-top: 14px; display: flex; gap: 10px; align-items: center;">
+          <button class="btn" id="addBtn">Add website</button>
+          <span class="hint" id="limitHint">0 of 5 used</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between;">
+          <strong>Ping schedule</strong>
+          <span class="hint" id="currentInterval">Loading...</span>
+        </div>
+        <div class="row" style="margin-top: 10px;">
+          <div>
+            <label for="interval">Ping every</label>
+            <select id="interval">
+              <option value="1">1 minute</option>
+              <option value="5">5 minutes</option>
+              <option value="10">10 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: flex-end;">
+            <button class="btn" id="saveInterval">Set interval</button>
+          </div>
+        </div>
+        <div class="hint" style="margin-top: 6px;">Optional: set `ADMIN_TOKEN` on Vercel and enter it below for writes.</div>
+        <div style="margin-top: 10px;">
+          <input id="adminToken" placeholder="Admin token (if set)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between;">
+          <strong>Your sites</strong>
+          <button class="btn ghost small" id="refreshBtn">Refresh</button>
+        </div>
+        <div id="sites" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+
+    <script>
+      const sitesEl = document.getElementById("sites");
+      const urlEl = document.getElementById("url");
+      const labelEl = document.getElementById("label");
+      const limitHint = document.getElementById("limitHint");
+      const adminTokenEl = document.getElementById("adminToken");
+      const intervalEl = document.getElementById("interval");
+      const currentIntervalEl = document.getElementById("currentInterval");
+
+      async function api(path, options = {}) {
+        const headers = options.headers || {};
+        const token = adminTokenEl.value.trim();
+        if (token) headers["x-admin-token"] = token;
+        const res = await fetch(path, { ...options, headers });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        return data;
+      }
+
+      function formatTime(value) {
+        if (!value) return "Never";
+        const date = new Date(value);
+        return date.toLocaleString();
+      }
+
+      function formatInterval(minutes) {
+        if (minutes === 60) return "1 hour";
+        return `${minutes} minutes`;
+      }
+
+      function renderSites(sites) {
+        limitHint.textContent = `${sites.length} of 5 used`;
+        if (!sites.length) {
+          sitesEl.innerHTML = '<div class="hint">No sites yet. Add one above.</div>';
+          return;
+        }
+
+        sitesEl.innerHTML = sites.map((site) => {
+          const statusClass = site.lastStatus === "up" ? "up" : site.lastStatus === "down" ? "down" : "";
+          const statusLabel = site.lastStatus === "unknown" ? "Unknown" : site.lastStatus === "up" ? "Up" : "Down";
+          const latency = site.lastLatencyMs ? ` ? ${site.lastLatencyMs} ms` : "";
+          const error = site.lastError ? ` ? ${site.lastError}` : "";
+          return `
+            <div class="site">
+              <div>
+                <div><strong>${site.label || site.url}</strong></div>
+                <div class="meta">${site.url}</div>
+                <div class="meta">
+                  <span class="status ${statusClass}">${statusLabel}</span>
+                  Last check: ${formatTime(site.lastCheckedAt)}${latency}${error}
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn ghost small" data-ping="${site.id}">Ping now</button>
+                <button class="btn ghost small" data-delete="${site.id}">Remove</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      async function loadSites() {
+        const data = await api("/api/sites");
+        renderSites(data.sites || []);
+      }
+
+      async function loadSettings() {
+        const settings = await api("/api/settings");
+        const minutes = Number(settings.intervalMinutes) || 10;
+        intervalEl.value = String(minutes);
+        currentIntervalEl.textContent = `Current: ${formatInterval(minutes)}`;
+      }
+
+      document.getElementById("addBtn").addEventListener("click", async () => {
+        try {
+          const url = urlEl.value.trim();
+          const label = labelEl.value.trim();
+          await api("/api/sites", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url, label })
+          });
+          urlEl.value = "";
+          labelEl.value = "";
+          await loadSites();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      document.getElementById("saveInterval").addEventListener("click", async () => {
+        try {
+          const intervalMinutes = Number(intervalEl.value);
+          await api("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ intervalMinutes })
+          });
+          await loadSettings();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", loadSites);
+
+      sitesEl.addEventListener("click", async (event) => {
+        const pingId = event.target.getAttribute("data-ping");
+        const deleteId = event.target.getAttribute("data-delete");
+        try {
+          if (pingId) {
+            await api("/api/ping", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: pingId })
+            });
+            await loadSites();
+          }
+          if (deleteId) {
+            await api(`/api/sites?id=${deleteId}`, { method: "DELETE" });
+            await loadSites();
+          }
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      Promise.all([loadSites(), loadSettings()]).catch((err) => {
+        sitesEl.innerHTML = `<div class="hint">${err.message}</div>`;
+      });
+    </script>
+  </body>
+</html>

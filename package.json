@@ -1,0 +1,12 @@
+{
+  "name": "ping-warm",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Simple website pinger to keep apps warm",
+  "engines": {
+    "node": "18.x"
+  },
+  "dependencies": {
+    "@vercel/kv": "^2.0.0"
+  }
+}
